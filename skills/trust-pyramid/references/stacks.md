@@ -24,8 +24,8 @@ Read **only** the section(s) matching the target repository's stack(s), plus the
 - **Strict typecheck (`tsconfig.json`):**
   - `"strict": true`, `"noUncheckedIndexedAccess": true`, `"noImplicitOverride": true`, `"exactOptionalPropertyTypes": true` (where ergonomic), `"noFallthroughCasesInSwitch": true`.
   - Run `tsc --noEmit` across every tsconfig/workspace package.
-- **Strict lint & format:** Biome (`biome check`) or ESLint (`--max-warnings=0`) + Prettier; ban `@typescript-eslint/no-explicit-any` and `@typescript-eslint/no-floating-promises`.
-- **AST / architecture boundaries:** `dependency-cruiser` (`.dependency-cruiser.cjs`) or `eslint-plugin-boundaries`. Prefer these over regex import scanning so path aliases (`@/*`), barrel re-exports, and multiline imports resolve accurately.
+- **Strict lint & format:** Biome (`biome check`) by default; keep ESLint (`--max-warnings=0`) + Prettier if already configured; ban `@typescript-eslint/no-explicit-any` and `@typescript-eslint/no-floating-promises`.
+- **AST / architecture boundaries:** `dependency-cruiser` (`.dependency-cruiser.cjs`) by default; keep `eslint-plugin-boundaries` if already present. Prefer these over regex import scanning so path aliases (`@/*`), barrel re-exports, and multiline imports resolve accurately.
 - **Security & supply chain:** `pnpm audit` / `npm audit --audit-level=high` + lockfile diff as one-way door.
 - **Property-based testing:** `fast-check`.
 
@@ -47,8 +47,8 @@ Read **only** the section(s) matching the target repository's stack(s), plus the
 - **Toolchain pin:** `.python-version` / `pyproject.toml` `requires-python` + locked dependencies (`uv.lock`, `poetry.lock`, or pinned requirements).
 - **Strict lint, format & types:**
   - `ruff format --check` + `ruff check` (enable `E`, `F`, `I`, `B`, `UP`, `SIM`, `S` security, `T20` print, `BLE` blind-except, `RUF`; per-file ignores for `tests/**` where ergonomic).
-  - `pyright` (`typeCheckingMode = "strict"` or `"standard"` ratcheted toward strict) or `mypy --strict`.
-- **AST / architecture boundaries:** `import-linter` (`.importlinter` / `pyproject.toml` `[tool.importlinter]`) or `tach` for fast module dependency enforcement.
+  - `pyright` (`typeCheckingMode = "strict"` or `"standard"` ratcheted toward strict) by default; keep `mypy --strict` if already configured.
+- **AST / architecture boundaries:** `import-linter` (`.importlinter` / `pyproject.toml` `[tool.importlinter]`) by default; keep `tach` if already configured.
 - **Security & supply chain:** `pip-audit` (or `uv` lockfile audit) + Ruff `S` (Bandit) rules.
 - **Property-based testing:** `hypothesis` (including `hypothesis.stateful` for stateful models).
 

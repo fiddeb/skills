@@ -2,6 +2,16 @@
 
 Reference for designing, implementing, and testing `scripts/check-guardrails.*` and `guardrails-baseline.json`.
 
+## Contents
+
+- 1. Baseline JSON Schema (`guardrails-baseline.json`)
+- 2. CI Baseline Monotonicity Check
+- 3. Anti-Gaming Rules (Suppressions & Skipped Tests)
+- 4. Signal-Preserving Comment Hygiene
+- 5. Cohesive File-Size Cap (~500 Lines)
+- 6. Actionable Error Message Contract
+- 7. Minimum Self-Test Matrix (`scripts/check-guardrails.test.*`)
+
 ---
 
 ## 1. Baseline JSON Schema (`guardrails-baseline.json`)

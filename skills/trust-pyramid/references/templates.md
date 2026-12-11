@@ -2,6 +2,15 @@
 
 Adapt each template to the target repository's real paths and commands. Remove every placeholder and every optional line that does not apply.
 
+## Contents
+
+- 1. `AGENTS.md` Template (Target: < 80 lines)
+- 2. `docs/FEATURE_MAP.md` Template (Target: 1 page)
+- 3. `scripts/verify-runtime` Contract & `summary.json`
+- 4. Deterministic One-Way-Door Rules (`CODEOWNERS` + CI Path Filter)
+- 5. Clean-Context Builder -> Verifier Handoff (PR Description Snippet)
+- 6. Throwaway Migration Skill Template (Delete at Baseline `0`)
+
 ---
 
 ## 1. `AGENTS.md` Template (Target: < 80 lines)

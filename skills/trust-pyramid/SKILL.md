@@ -15,7 +15,7 @@ Select the single branch matching the user's request:
 - **Apply** *(only one Stage per run, after user confirmation or explicit request)*: implement **Stage 1**, **Stage 2**, or **Stage 3**.
 - **Garden** *(on an already-hardened repository)*: convert a manual correction into a deterministic check, burn down `guardrails-baseline.json`, and delete superseded prose from `AGENTS.md`.
 
-Reuse the repository's existing build tools, linters, CI, and conventions before adding new tooling. Keep every check fast and incremental.
+Reuse the repository's existing build tools, linters, CI, and conventions before adding new tooling. Keep every check fast and incremental. Evaluation scenarios for this skill live in `evals/evals.json`; read them only when testing or changing this skill.
 
 ---
 
@@ -23,7 +23,7 @@ Reuse the repository's existing build tools, linters, CI, and conventions before
 
 1. Inventory every source root, workspace/package manifest, lockfile, toolchain pin, linter/formatter/typechecker config, test runner, CI workflow, `CODEOWNERS`, and existing `AGENTS.md` / `CLAUDE.md` / `docs/`.
 2. Assess current coverage across the three layers and classify maturity (**Stage 0** = none, **Stage 1** = deterministic base, **Stage 2** = verification & risk gates, **Stage 3** = thin prose & property invariants, **Stage 4** = active gardening).
-3. Check whether any Optional Domain Module applies (latency/benchmarking SLAs, persisted schemas/wire protocols, or high-stakes concurrent/distributed state machines). Skip modules without concrete evidence in the codebase.
+3. Check whether any Optional Domain Module applies using the Adopt/Skip table in [`references/optional-modules.md`](references/optional-modules.md) (latency/benchmarking SLAs, persisted schemas/wire protocols, or high-stakes concurrent/distributed state machines). Skip modules without concrete evidence in the codebase.
 4. Present a concise gap table (already covered vs. missing) and a scoped plan for the **single highest-leverage next Stage**.
 
 **Done when:** every source root, CI workflow, and existing doc/config is accounted for; zero repository files are modified; and the user has an explicit go/no-go plan for one Stage.
@@ -31,6 +31,15 @@ Reuse the repository's existing build tools, linters, CI, and conventions before
 ---
 
 ## Mode 2: Apply (one Stage per run)
+
+Copy this checklist into the response and tick items as they complete:
+
+```
+Stage run:
+- [ ] Read the references listed for this Stage
+- [ ] Complete each numbered step
+- [ ] Verify every "Done when" condition; fix and re-run until green
+```
 
 ### Stage 1: Deterministic Foundations (Layer 1)
 

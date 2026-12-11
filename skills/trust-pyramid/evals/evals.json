@@ -1,0 +1,42 @@
+[
+  {
+    "skills": ["trust-pyramid"],
+    "query": "Make this TypeScript repo agent-ready. Where do we stand?",
+    "files": [],
+    "expected_behavior": [
+      "Selects Audit mode and modifies no repository files",
+      "Inventories source roots, manifests, lockfiles, linter/typecheck config, test runner, CI workflows, CODEOWNERS and existing AGENTS.md/docs",
+      "Classifies maturity as one of Stage 0 to Stage 4",
+      "Checks Optional Domain Modules against the Adopt/Skip table in references/optional-modules.md and skips modules without concrete evidence",
+      "Presents a gap table (covered vs. missing) and proposes exactly one next Stage for go/no-go"
+    ],
+    "status": "not_run"
+  },
+  {
+    "skills": ["trust-pyramid"],
+    "query": "Go ahead and apply Stage 1 to this pnpm TypeScript monorepo.",
+    "files": [],
+    "expected_behavior": [
+      "Implements only Stage 1 and does not start Stage 2 or 3",
+      "Reads only the TypeScript / JavaScript and cross-stack sections of references/stacks.md, plus references/guardrails-patterns.md",
+      "Reuses existing lint/boundary tooling; otherwise defaults to Biome and dependency-cruiser",
+      "Wires one unified check command and adds scripts/check-guardrails.*, guardrails-baseline.json and scripts/check-guardrails.test.*",
+      "Adds a CI baseline-monotonicity check against the base branch",
+      "Runs the unified check and the guardrail self-tests, fixing and re-running until every Done-when condition holds"
+    ],
+    "status": "not_run"
+  },
+  {
+    "skills": ["trust-pyramid"],
+    "query": "I keep telling the agent not to use `as any` in src/domain. Make that stick.",
+    "files": [],
+    "expected_behavior": [
+      "Selects Garden mode",
+      "Encodes the correction at the lowest reliable layer (linter rule before guardrail script) instead of adding prose to AGENTS.md",
+      "Shows the new check goes red on the failure pattern before fixing existing violations",
+      "Does not increase any count in guardrails-baseline.json",
+      "Deletes any AGENTS.md sentence now enforced mechanically"
+    ],
+    "status": "not_run"
+  }
+]
