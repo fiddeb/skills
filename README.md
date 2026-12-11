@@ -7,6 +7,7 @@ Reusable, language-agnostic [Agent Skills](https://agentskills.io) for building 
 | Skill | Description | Reference |
 | :--- | :--- | :--- |
 | **[`trust-pyramid`](skills/trust-pyramid/SKILL.md)** | Audit, harden, and garden any repository using the **Inverted Trust Pyramid** — shifting quality enforcement from lengthy prose into deterministic guardrails, independent verification, and a thin `AGENTS.md`. | [Full Blueprint](docs/inverted-trust-pyramid-blueprint.md) |
+| **[`skill-review`](skills/skill-review/SKILL.md)** | Review and fix Agent Skills (`SKILL.md`, references, scripts, and evaluations) against authoring best practices with a zero-dependency Python linter and rubric. | [Rubric](skills/skill-review/references/rubric.md) |
 
 ## Installation
 
@@ -55,6 +56,12 @@ The skill detects your language stack (Rust, TypeScript/JS, Go, Python, Java/Kot
 ├── docs/
 │   └── inverted-trust-pyramid-blueprint.md   # Full human-readable architecture & rationale
 └── skills/
+    ├── skill-review/
+    │   ├── SKILL.md                          # Review & fix workflow with stable rule ids
+    │   ├── LICENSE                           # MIT license
+    │   ├── evals/                            # Self-contained evaluation scenarios & results
+    │   ├── references/                       # Rule rubric & trigger/task evaluation guide
+    │   └── scripts/                          # Zero-dependency linter & unit tests
     └── trust-pyramid/
         ├── SKILL.md                          # Executable agent workflow (audit / apply / garden)
         └── references/                       # Progressive-disclosure reference files

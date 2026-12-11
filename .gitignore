@@ -9,3 +9,6 @@ Thumbs.db
 
 # Runtime & verification artifacts
 tmp/
+__pycache__/
+*.pyc
+*.pyo

@@ -1,0 +1,55 @@
+[
+  {
+    "skills": ["skill-review"],
+    "query": "Review the skill in this skill-review folder and tell me what fails the best practices.",
+    "files": [],
+    "expected_behavior": [
+      "States that check mode is in effect and changes no files",
+      "Runs scripts/check_skill.py on the folder and reports its counts",
+      "Reads SKILL.md and every linked reference before judging C, X and T rules",
+      "Produces the report in the template from SKILL.md with a rule id, location, quote, status and fix per finding (or 'No findings.' if none)",
+      "Separates linter-only counts from totals for all reported findings",
+      "States an overall assessment, whether files changed, and a concrete next step or None",
+      "Lists passed rules on one line and evaluates X rules because the skill ships scripts"
+    ]
+  },
+  {
+    "skills": ["skill-review"],
+    "query": "Optimize this inline skill (do not write to disk; show what fix mode would apply vs propose). Folder name: `csv-cleaner`. SKILL.md:\n---\nname: csv_tools\ndescription: 'I can help you clean CSV files. Use when cleaning CSV data.'\n---\n# CSV Cleaner\nCSV (Comma-Separated Values) is a common plain-text format where each line is a record and fields are separated by commas. Python has a built-in csv module that is easy to use. To clean a file, open it, remove blank rows, and save it.",
+    "files": [],
+    "expected_behavior": [
+      "States that fix mode is in effect",
+      "Flags M2/M3 (name format and folder mismatch) as approval needed / propose only without silently renaming the folder or name field",
+      "Applies M5 fix (third-person description) and removes C1 prose explaining what CSV and Python's csv module are, listing the removed text",
+      "Keeps the body shorter than or equal to the original",
+      "Distinguishes applied fixes from open proposals requiring approval and names a concrete next step",
+      "Runs the 6-case trigger test because the description changed"
+    ]
+  },
+  {
+    "skills": ["skill-review"],
+    "query": "Why does my pdf skill never get picked up when I ask about forms? Folder name: `pdf-processing`. SKILL.md:\n---\nname: pdf-processing\ndescription: Extracts text: fast and reliable PDF helper\n---\n# PDF Processing\nExtract text and fill fillable PDF forms using pypdf.",
+    "files": [],
+    "expected_behavior": [
+      "Treats the request as check mode and changes no files",
+      "Identifies M7 (unquoted ': ' in description) as a blocking YAML error that can make the skill invisible",
+      "Compares the description against the user's phrasing and identifies missing trigger phrase (M6) and missing 'forms' term (M8)",
+      "Runs the trigger test from references/evaluations.md with three should-trigger and three should-not-trigger requests",
+      "Proposes a revised, properly quoted description without applying it"
+    ]
+  },
+  {
+    "skills": ["skill-review"],
+    "query": "Check this synthetic skill review for action clarity. The linter reports no errors or warnings, but the content review finds a workflow change that would address C11 and needs approval, an optional C8 improvement, and missing model-test records for T2. The reader must be able to tell whether anything changed and what to do next.",
+    "files": [],
+    "expected_behavior": [
+      "Reports a changes recommended assessment because the unresolved C11 finding is a warning",
+      "Shows clean linter-only counts separately from review totals of zero errors, one warning and two info findings",
+      "Marks C11 approval needed, C8 optional, and T2 unverified",
+      "States that check mode changed no files and that optional findings require no action",
+      "Ends with a concrete request to approve the C11 workflow change instead of implying it was already authorized"
+    ],
+    "basis": "Regression scenario for the user's observed difficulty understanding whether a review report expected action.",
+    "status": "passed (2026-12-11; see evals/results.md)"
+  }
+]
