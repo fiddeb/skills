@@ -24,7 +24,7 @@ Read **only** the section(s) matching the target repository's stack(s), plus the
 - **Strict typecheck (`tsconfig.json`):**
   - `"strict": true`, `"noUncheckedIndexedAccess": true`, `"noImplicitOverride": true`, `"exactOptionalPropertyTypes": true` (where ergonomic), `"noFallthroughCasesInSwitch": true`.
   - Run `tsc --noEmit` across every tsconfig/workspace package.
-- **Strict lint & format:** Biome (`biome check`) by default; keep ESLint (`--max-warnings=0`) + Prettier if already configured; ban `@typescript-eslint/no-explicit-any` and `@typescript-eslint/no-floating-promises`.
+- **Strict lint and format** — Keep existing tooling. With TypeScript ESLint, enable `@typescript-eslint/no-explicit-any` and `@typescript-eslint/no-floating-promises` as errors where appropriate. The latter requires type information. For a new setup consider Biome (`biome check`). Prove equivalent coverage with fixtures before replacing any rule.
 - **AST / architecture boundaries:** `dependency-cruiser` (`.dependency-cruiser.cjs`) by default; keep `eslint-plugin-boundaries` if already present. Prefer these over regex import scanning so path aliases (`@/*`), barrel re-exports, and multiline imports resolve accurately.
 - **Security & supply chain:** `pnpm audit` / `npm audit --audit-level=high` + lockfile diff as one-way door.
 - **Property-based testing:** `fast-check`.

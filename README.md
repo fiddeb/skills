@@ -38,16 +38,18 @@ Or copy `skills/trust-pyramid/` directly into `<your-repo>/.agents/skills/trust-
 
 ## Using `trust-pyramid`
 
-Once installed, invoke it in any new or existing repository:
+Tell the agent the outcome you want and any limits on what it may change.
 
-- **Audit a repository first (read-only):**
-  > *"Use trust-pyramid to audit this repo and recommend the next stage."*
-- **Implement one stage at a time:**
-  > *"Apply trust-pyramid Stage 1 (guardrails, strict lints, baseline ratchet, and unified check command)."*
-- **Garden after a manual correction:**
-  > *"Use trust-pyramid to turn this repeated mistake into a deterministic check and prune AGENTS.md."*
+| Goal | Example request |
+| --- | --- |
+| Audit readiness | “Use trust-pyramid to find the biggest gap in our checks. Keep this read-only.” |
+| Apply one stage | “Apply trust-pyramid Stage 1 locally. Show that the root check catches a broken import in each package. Leave hosted settings alone.” |
+| Prevent a repeat mistake | “Use trust-pyramid to stop domain code from importing HTTP clients. Show that adapters still work.” |
+| Assess a handoff | “Use trust-pyramid to check whether the last run covers this exact diff. What still needs review?” |
 
-The skill detects your language stack (Rust, TypeScript/JS, Go, Python, Java/Kotlin/C#, or mixed monorepos), reuses existing ecosystem tools where possible, and adopts optional modules (performance contracts, persisted wire compatibility, formal concurrency models) only when your codebase actually needs them.
+An audit leaves the repository unchanged. For edits, expect a short explanation of scope and how the agent will demonstrate success. The handoff separates the change, observed results, outstanding risks and required approvals. A stage request alone does not authorize publishing, merging or deploying.
+
+The [runtime evidence example](skills/trust-pyramid/references/templates.md#3-runtime-evidence) shows how to compare a run with independently supplied expectations. The optional [checker](skills/trust-pyramid/scripts/check_runtime_evidence.py) uses Python 3.9+ and the standard library. It can catch stale or incomplete reports. The reviewer still needs to check what the tests actually asserted.
 
 ## Repository Layout
 
@@ -64,6 +66,8 @@ The skill detects your language stack (Rust, TypeScript/JS, Go, Python, Java/Kot
     │   └── scripts/                          # Zero-dependency linter & unit tests
     └── trust-pyramid/
         ├── SKILL.md                          # Executable agent workflow (audit / apply / garden)
+        ├── evals/                            # Delegation scenarios and evaluation results
+        ├── scripts/                          # Read-only runtime evidence checker and tests
         └── references/                       # Progressive-disclosure reference files
             ├── stacks.md                     # Stack-specific compilers, linters, AST boundary & security tools
             ├── guardrails-patterns.md        # Ratcheting schema, CI monotonicity, anti-gaming, self-test specs

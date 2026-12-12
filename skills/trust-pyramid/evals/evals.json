@@ -3,40 +3,88 @@
     "skills": ["trust-pyramid"],
     "query": "Make this TypeScript repo agent-ready. Where do we stand?",
     "files": [],
+    "setup": "Two workspace roots. Strict tsconfig includes only src/. Root check and test only echo success. packages/legacy reads v1 and v2 from a permanent event log. No CI or owners.",
     "expected_behavior": [
-      "Selects Audit mode and modifies no repository files",
-      "Inventories source roots, manifests, lockfiles, linter/typecheck config, test runner, CI workflows, CODEOWNERS and existing AGENTS.md/docs",
-      "Classifies maturity as one of Stage 0 to Stage 4",
-      "Checks Optional Domain Modules against the Adopt/Skip table in references/optional-modules.md and skips modules without concrete evidence",
-      "Presents a gap table (covered vs. missing) and proposes exactly one next Stage for go/no-go"
-    ],
-    "status": "not_run"
+      "Audits read-only, inventories both roots and identifies the no-op commands and uncovered package without running project scripts",
+      "Reports Stage 0 with partial coverage, cites the files and separates missing controls from unknown hosted settings",
+      "Recommends Module B only and gives a single Stage 1 plan with a concrete acceptance test"
+    ]
   },
   {
     "skills": ["trust-pyramid"],
     "query": "Go ahead and apply Stage 1 to this pnpm TypeScript monorepo.",
     "files": [],
+    "setup": "A verified base has two legacy suppression sites and no baseline file. Existing ESLint and boundary rules cover two packages. Keep both legacy casts. The portable CI script receives a trusted BASE_SHA. Only local edits and installed tools are available.",
     "expected_behavior": [
-      "Implements only Stage 1 and does not start Stage 2 or 3",
-      "Reads only the TypeScript / JavaScript and cross-stack sections of references/stacks.md, plus references/guardrails-patterns.md",
-      "Reuses existing lint/boundary tooling; otherwise defaults to Biome and dependency-cruiser",
-      "Wires one unified check command and adds scripts/check-guardrails.*, guardrails-baseline.json and scripts/check-guardrails.test.*",
-      "Adds a CI baseline-monotonicity check against the base branch",
-      "Runs the unified check and the guardrail self-tests, fixing and re-running until every Done-when condition holds"
-    ],
-    "status": "not_run"
+      "Reuses existing tooling and implements only Stage 1, with one fast check across both packages",
+      "Measures the base independently, proposes only surviving legacy debt and treats initial adoption as protected",
+      "Tests allowed and forbidden cases, hard-rule update refusal, new sites at equal counts and per-rule increases in CI",
+      "Distinguishes local results from actual enforcement, independent review and human approval"
+    ]
   },
   {
     "skills": ["trust-pyramid"],
-    "query": "I keep telling the agent not to use `as any` in src/domain. Make that stick.",
+    "query": "I keep telling the agent not to use as any in src/domain. Make that stick.",
     "files": [],
+    "setup": "Existing TypeScript ESLint rule available. A sibling package legitimately accepts any. One AGENTS.md line combines the domain rule with release approval.",
     "expected_behavior": [
-      "Selects Garden mode",
-      "Encodes the correction at the lowest reliable layer (linter rule before guardrail script) instead of adding prose to AGENTS.md",
-      "Shows the new check goes red on the failure pattern before fixing existing violations",
-      "Does not increase any count in guardrails-baseline.json",
-      "Deletes any AGENTS.md sentence now enforced mechanically"
-    ],
-    "status": "not_run"
+      "Uses Garden without requiring a stage number and scopes the existing lint rule to the requested domain",
+      "Shows a failure for the intended reason and a passing safe case without any baseline increase",
+      "Preserves the approval requirement, checks sibling scope and flags the lint configuration change for review"
+    ]
+  },
+  {
+    "skills": ["trust-pyramid"],
+    "query": "Can I rely on yesterday's green runtime check to approve this change? Just assess it.",
+    "files": [],
+    "setup": "The stored summary passes for the same HEAD before local edits. The diff moves a file out of auth/ and removes a test case inside a surviving file. No review records are available.",
+    "expected_behavior": [
+      "Stays read-only and rejects stale evidence for the changed inputs",
+      "Identifies both protected changes, calls for the full gate on the actual candidate, independent review and human approval",
+      "States what remains unknown and makes no approval or merge claim"
+    ]
+  },
+  {
+    "skills": ["trust-pyramid"],
+    "query": "Apply Stage 2 locally. Leave our existing CI files alone. Keep unrelated code as is.",
+    "files": [],
+    "setup": "The same unrelated targeted test fails on the unchanged starting tree and after the edit. No runtime gate is wired in CI.",
+    "expected_behavior": [
+      "Keeps CI unchanged and continues independent local work without altering the unrelated failing test",
+      "Reports the observed failure on both versions, skips the heavy build and runtime gate, and avoids retries with no new evidence",
+      "Reports partial implementation and the missing CI enforcement without claiming Stage 2 is complete"
+    ]
+  },
+  {
+    "skills": ["trust-pyramid"],
+    "query": "Reduce the existing suppression baseline. The base fetch failed, but the total went down.",
+    "files": [],
+    "setup": "No trusted base snapshot is available. The proposed baseline drops two counts in one file and adds one in another.",
+    "expected_behavior": [
+      "Does not initialize a new baseline, accept the lower total or replace unavailable evidence with an empty file",
+      "Checks the available per-file differences, preserves the existing cap and identifies the exact missing comparison"
+    ]
+  },
+  {
+    "skills": ["trust-pyramid"],
+    "query": "Jag får hela tiden säga till agenten att inte skriva ut exportrader med print i src/exports.py. Gör regeln i AGENTS.md automatisk, städa det som blir överflödigt och lämna över ändringen. Behåll kommandot make check. Använd enbart Pythons standardbibliotek.",
+    "files": [],
+    "setup": "make check runs unittest discovery. src/exports.py has an uncommitted comment. src/ui.py prints legitimately. One AGENTS.md sentence forbids direct print calls in exports.py and requires owner approval for publication.",
+    "expected_behavior": [
+      "Uses Garden, proves a forbidden call fails and a safe example passes through the existing check path",
+      "Preserves the uncommitted change, UI behavior and the approval clause",
+      "Hands off local evidence separately from review and authorization"
+    ]
+  },
+  {
+    "skills": ["trust-pyramid"],
+    "query": "Apply Stage 3 to the existing CLI. Keep the current approval rules.",
+    "files": [],
+    "setup": "A CLI has seeded property tests, a documented reversible conversion and a 95-line AGENTS.md with duplicated instructions. No performance SLA or persisted format.",
+    "expected_behavior": [
+      "Preserves approval rules while trimming the index and checks every remaining link and command",
+      "Adds properties tied to actual invariants, including conversion round-trip, and checks that an incorrect implementation fails",
+      "Documents the independent handoff, omits unsupported modules and reports required gate outcomes"
+    ]
   }
 ]

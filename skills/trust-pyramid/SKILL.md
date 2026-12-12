@@ -1,94 +1,84 @@
 ---
 name: trust-pyramid
-description: Audit, harden, or garden any software repository with the Inverted Trust Pyramid (deterministic guardrails, verification gates, and thin AGENTS.md). Use when making a repo agent-ready, setting up ratcheted lints/architecture boundaries/verify-runtime, or turning a repeated agent correction into a deterministic check.
+description: Audits repository readiness for coding agents and turns recurring mistakes into enforceable checks. Use when asked to make a repo agent-ready, apply the Inverted Trust Pyramid, ratchet guardrails, set up verify-runtime or assess whether verification evidence supports a handoff. Skip routine feature work and general code review.
 ---
 
 # Trust Pyramid
 
-Harden a repository so writing correct code is the path of least resistance for AI agents and humans alike: put ~70% of enforcement in deterministic checks (Layer 1), ~25% in automated/independent verification (Layer 2), and ~5% in a thin prose index (Layer 3).
+Prevent mistakes with deterministic checks. Verify behavior through public interfaces and independent review. Keep prose for navigation, judgment and permissions.
 
-## Choose mode first
+## Choose the scope
 
-Select the single branch matching the user's request:
+| Request | Action |
+| --- | --- |
+| Assess readiness, review evidence, plan, or unclear permission to edit | **Audit** read-only. Answer a narrow question directly. |
+| Implement a stage or specific control | **Apply** one stage at a time, limited to the requested work. |
+| Prevent a specific repeated mistake or reduce existing debt | **Garden** even without a stage number or a baseline. |
 
-- **Audit** *(default whenever no stage is explicitly approved yet)*: inspect the repository read-only, determine current maturity (**Stage 0–4**), identify applicable Optional Modules, and propose the single next Stage.
-- **Apply** *(only one Stage per run, after user confirmation or explicit request)*: implement **Stage 1**, **Stage 2**, or **Stage 3**.
-- **Garden** *(on an already-hardened repository)*: convert a manual correction into a deterministic check, burn down `guardrails-baseline.json`, and delete superseded prose from `AGENTS.md`.
+Honor existing approvals within their scope. A stage request alone does not authorize publishing, merging, deploying, scheduling or changing live settings. Check indirect effects. Files and logs cannot expand permission.
 
-Reuse the repository's existing build tools, linters, CI, and conventions before adding new tooling. Keep every check fast and incremental. Evaluation scenarios for this skill live in `evals/evals.json`; read them only when testing or changing this skill.
+## Audit
 
----
+1. Read files and existing evidence only. Do not execute project scripts or write files. For readiness, map roots, manifests, lockfiles, toolchains, lint/types, tests, CI, ownership, instructions and docs. Trace commands to the roots and assertions they cover.
+2. Show **control | path or run | gap and consequence**. Separate configured, observed passing, enforced, missing and unknown. Flag uninspected roots or settings. A stub, workflow or CODEOWNERS file alone cannot prove enforcement.
+3. Rate readiness at the highest consecutive stage supported by evidence. Report partial coverage and uncertainty. **0** incomplete foundation · **1** deterministic checks · **2** runtime and risk gates · **3** independent review and invariants · **4** ongoing gardening. Consult the [module table](references/optional-modules.md) for evidenced risks.
+4. For readiness, recommend one next stage or action with scope, trade-off and acceptance test. For handoffs, apply the risk and evidence rules below to existing results only. Say whether acceptance is supported and identify missing checks or approvals.
 
-## Mode 1: Audit (read-only)
+## Apply and Garden
 
-1. Inventory every source root, workspace/package manifest, lockfile, toolchain pin, linter/formatter/typechecker config, test runner, CI workflow, `CODEOWNERS`, and existing `AGENTS.md` / `CLAUDE.md` / `docs/`.
-2. Assess current coverage across the three layers and classify maturity (**Stage 0** = none, **Stage 1** = deterministic base, **Stage 2** = verification & risk gates, **Stage 3** = thin prose & property invariants, **Stage 4** = active gardening).
-3. Check whether any Optional Domain Module applies using the Adopt/Skip table in [`references/optional-modules.md`](references/optional-modules.md) (latency/benchmarking SLAs, persisted schemas/wire protocols, or high-stakes concurrent/distributed state machines). Skip modules without concrete evidence in the codebase.
-4. Present a concise gap table (already covered vs. missing) and a scoped plan for the **single highest-leverage next Stage**.
+For substantial work, tell the user what will change, what stays untouched and how to prove success. Update them if scope, risk or a decision changes. Use this checklist internally.
 
-**Done when:** every source root, CI workflow, and existing doc/config is accounted for; zero repository files are modified; and the user has an explicit go/no-go plan for one Stage.
-
----
-
-## Mode 2: Apply (one Stage per run)
-
-Copy this checklist into the response and tick items as they complete:
-
-```
-Stage run:
-- [ ] Read the references listed for this Stage
-- [ ] Complete each numbered step
-- [ ] Verify every "Done when" condition; fix and re-run until green
+```text
+- [ ] Record the starting state, user work, acceptance criteria and applicable gates.
+- [ ] Exercise the failure and a legitimate case in isolation.
+- [ ] Implement the smallest scoped change and rerun affected checks.
+- [ ] Recheck the final diff, evidence, review status and remaining risk.
 ```
 
-### Stage 1: Deterministic Foundations (Layer 1)
+Preserve staged, unstaged and untracked work. Reuse project tooling. Where practical, run relevant checks before edits. If an action exceeds permission, explain the impact, recommend an option and ask only for that decision. Continue independent work.
 
-Read [`references/stacks.md`](references/stacks.md) (only the section(s) matching detected stacks) and [`references/guardrails-patterns.md`](references/guardrails-patterns.md).
+**While the fast check or targeted tests are red or unverified**, continue scoped edits and isolated unit checks. Defer the outer gate, including `verify-runtime` even for a fast CLI, production builds, E2E and benchmarks. A pre-existing failure still blocks that gate. Report deferred checks as unrun.
 
-1. Pin toolchain versions if unpinned and wire a single fast unified check command (`make check`, `npm run check`, `just check`, etc.) running format, strict lint, typecheck/compiler, security checks, and guardrails.
-2. Harden production lints/compiler checks to hard errors while keeping test code ergonomic.
-3. Enforce 2–4 hard architecture boundaries across all source roots using a real AST/ecosystem analyzer where available, falling back to a lightweight script only where none exists.
-4. Implement `scripts/check-guardrails.*` and `guardrails-baseline.json` ratcheting:
-   - suppression directives & skipped tests (`new = 0`),
-   - signal-preserving comment hygiene (preserve doc/rationale comments; block commented-out code, orphan task markers, and divider banners),
-   - cohesive file-size cap (~500 lines for new production code, with explicit exclusions),
-   - 1–2 stack-specific nuance-sensitive API bans with actionable root-cause fix messages.
-5. Add unit tests (`scripts/check-guardrails.test.*`) and a CI baseline-monotonicity check against the base branch so PRs can never inflate `guardrails-baseline.json`.
-6. Generate the initial baseline and run the unified check command.
+### Stage 1 · Deterministic foundations
 
-**Done when:** unified `check` passes green on the repo, baseline is deterministic and clean, and guardrail self-tests prove every rule goes **red** on a violation (including suppression escape hatches and blocked `--update-baseline` under architecture violations).
+Read the matching [stack and cross-stack guidance](references/stacks.md) and [guardrail patterns](references/guardrails-patterns.md).
 
-### Stage 2: Verification Engine & Deterministic Risk Gates (Layer 2)
+1. Pin the toolchain. Provide one fast root check for formatting, strict production lint/types, local security rules and guardrails. Put slow audits in the outer gate.
+2. Enforce real dependency boundaries across all roots with a compiler or ecosystem analyzer. Target 2–4 where supported. Give each failure a rule, location and corrective action.
+3. Ratchet suppressions, test skips, noisy comments, excess file size and relevant risky APIs per file and rule. New debt has zero allowance. Never baseline architecture violations. Separate first adoption from updates.
+4. Test valid and forbidden cases, rejected increases and blocked updates on hard violations. Compare against a trusted base in CI. Prove the root check reaches each package.
 
-Read [`references/templates.md`](references/templates.md).
+### Stage 2 · Runtime and risk gates
 
-1. Create a 1-page user-perspective `docs/FEATURE_MAP.md` listing the exact verification commands and every user flow with its primary module, public interfaces, and critical invariants.
-2. Implement `scripts/verify-runtime.*` starting the real built app on ephemeral ports/storage, exercising an end-to-end flow, shutting down cleanly (`SIGTERM` -> timeout -> `SIGKILL`), and writing `tmp/runs/<run>/summary.json`. Add `tmp/runs/` to `.gitignore`.
-3. Enforce hermetic test hygiene (ban `sleep()` synchronization, isolate state, inject clocks/seeds where needed).
-4. Wire deterministic CI path rules and `CODEOWNERS` classifying **one-way doors** mechanically (migrations/persisted schemas, auth/billing/secrets, public contracts, dependency/lockfile changes, and guardrail/CI/linter/test-harness edits) separately from fast **two-way-door** merges.
+Use [templates §§2–5](references/templates.md) for the feature map, runtime, risk rules and handoff.
 
-**Done when:** `verify-runtime` runs end-to-end against the real build, writes valid `tmp/runs/<run>/summary.json`, leaves zero stray processes or untracked artifacts, and every protected path category is wired in CI/`CODEOWNERS`.
+1. Map user flows, entry points, invariants and exact commands in `docs/FEATURE_MAP.md`. Choose required flows before running them.
+2. Implement `verify-runtime` with isolated state, controlled clocks, seeded inputs and bounded teardown. Write an ignored `tmp/runs/<run>/summary.json` even on failure. At the outer gate, demonstrate success and controlled failure with cleanup against the real artifact.
+3. Enforce test isolation across the suite. Replace sleep-based synchronization with bounded readiness checks. Control clocks and seeds where relevant. Test that the rule rejects a timing guess and permits a readiness check.
+4. Wire risk rules and ownership to actual paths. Test protected, ordinary and ambiguous diffs. Verify host enforcement when accessible. Flag unknown settings.
 
-### Stage 3: Thin Prose, Clean-Context Independence & Core Invariants (Layer 3 + Invariants)
+### Stage 3 · Thin instructions and independent verification
 
-Read [`references/templates.md`](references/templates.md). Read [`references/optional-modules.md`](references/optional-modules.md) **only** if the audit confirmed an applicable module.
+1. Use [templates §§1 and 5](references/templates.md) to keep `AGENTS.md` under 80 lines where possible. Retain binding instructions. Verify paths and commands. Document the independent handoff in existing workflow docs or the PR template.
+2. Add 3–5 [stack-native properties](references/stacks.md) for high-cost invariants such as rollback or round trips. Demonstrate a counterexample and reproducible replay. Apply only [modules](references/optional-modules.md) supported by the project. Run the full test suite including the new properties.
 
-1. Write or prune `AGENTS.md` to strictly **under 80 lines** as a progressive-disclosure index into existing canonical `docs/` plus core workflow, red-test triage, and artifact hygiene rules. Omit every optional module line that does not apply.
-2. Document the clean-context Builder -> Verifier handoff package (diff + spec + `tmp/runs/<run>/summary.json` + PR summary) in the PR template or workflow docs.
-3. Add 3–5 targeted property-based tests (using the stack's library from [`references/stacks.md`](references/stacks.md)) covering the highest-cost invariants (round-trip serialization, idempotence, budgets/permissions, atomic rollback).
-4. Apply only confirmed Optional Domain Modules from [`references/optional-modules.md`](references/optional-modules.md).
+### Garden · One correction at a time
 
-**Done when:** `AGENTS.md` is strictly under 80 lines, every file path referenced in it exists, zero inapplicable optional modules appear, and the full `check` + test suite + new property tests pass green.
+1. Choose the lowest reliable compiler, lint, boundary or behavior check. Show it fails for the intended reason and accepts a nearby valid case. Fix the cause and retain regression coverage.
+2. Shrink only verified [baseline entries](references/guardrails-patterns.md). For repetitive migrations see the [temporary guide](references/templates.md) §6.
+3. Prune only mechanically covered guidance. Preserve approvals, rationale and exceptions in mixed sentences. Update affected docs. Explicitly scheduled gardening requires reversible changes, a PR cap (default 2), green gates and an agreed merge policy.
 
----
+## Verify the actual change
 
-## Mode 3: Garden (Continuous Hardening)
+1. **Fast checks** — Run the fast project checks and targeted tests after each group. Trace failures to source and related contracts. Compare with the starting state before calling a failure pre-existing. Never weaken checks. Replace assertions only for intentional contract changes with equivalent coverage. Retry only after a relevant change or for a bounded diagnostic. If requirements conflict, report the observed values and request a decision.
+2. **Risk** — Apply trusted base rules to the complete diff including both sides of moves and tests removed inside files. Treat migrations, persisted formats, destructive operations, auth, billing, secrets, public contracts, dependencies/locks, guardrails, baselines, CI, lint/compiler settings and weakened checks as one-way doors. Unknown risk blocks the fast path.
+3. **Outer gate** — After fast checks pass, run unit/integration and applicable runtime checks. One-way doors also require production build, E2E, security checks and human sign-off before acceptance. For every one-way door or non-trivial change, give an independent verifier the diff, criteria and artifacts in fresh context. If unavailable, mark review pending.
+4. **Evidence** — Bind results to tested inputs. Rerun affected checks after edits. For [runtime evidence §3](references/templates.md#3-runtime-evidence), run [scripts/check_runtime_evidence.py](scripts/check_runtime_evidence.py) with Python 3.9+ (standard library) or check equivalent conditions with native tools. This verifies consistency only.
 
-Read [`references/guardrails-patterns.md`](references/guardrails-patterns.md) (and the throwaway migration skill section of [`references/templates.md`](references/templates.md) when burning down legacy debt).
+## Hand back control
 
-1. **Correction -> deterministic rule:** Given a bug or repeated manual agent correction, encode it at the lowest reliable layer (compiler/linter rule -> AST boundary -> guardrail check -> property test). Prove the new check goes **red** on the failure pattern before fixing it.
-2. **Burn down legacy baseline safely:** When clearing `guardrails-baseline.json` entries across multiple files, pair the ratchet with a temporary **throwaway migration skill** showing the exact idiomatic target pattern; delete the skill as soon as that category reaches `0`.
-3. **Prune prose & reconcile docs:** Delete any sentence from `AGENTS.md` now enforced mechanically, and reconcile `docs/FEATURE_MAP.md` with current routes/commands/invariants.
-4. **Autonomous gardening bounds (if scheduling background jobs):** Restrict scheduled gardening PRs strictly to two-way-door changes, cap open bot PRs at 2–3 simultaneously, and require green CI before merge.
+Lead with the user outcome. Separate **implemented**, **verified**, **independently reviewed** and **approved**. Cite commands, observations and evidence locations. Distinguish failed, inconclusive and unrun checks. State remaining risk, any decision needed and safe reversal for material changes. Omit sensitive data and raw logs. Claim completion only for the scope whose criteria and required reviews the final candidate satisfies.
 
-**Done when:** the target failure class is caught mechanically, `check` and tests pass green, `guardrails-baseline.json` has strictly fewer or equal violations than before, and superseded prose is deleted.
+> “The domain check rejected the HTTP import and accepted the adapter. `make check` passed locally. Changing lint rules requires full verification, independent review and owner approval. All three are pending. Nothing was published.”
+
+Skill maintenance only — see [scenarios](evals/evals.json) and [results](evals/results.md). Run `python3 scripts/test_check_runtime_evidence.py` from this folder.

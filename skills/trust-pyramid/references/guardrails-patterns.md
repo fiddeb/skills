@@ -23,33 +23,36 @@ Keep the baseline deterministic (sorted keys, 2-space indent, trailing newline) 
   "version": 1,
   "rules": {
     "src/legacy/billing.ts": {
+      "comment-hygiene": 3,
       "file-size": 1,
-      "suppression": 2,
-      "comment-hygiene": 3
+      "suppression": 2
     }
   }
 }
 ```
 
-**Ratchet semantics:**
-- Any file **absent** from `rules` has an implicit ceiling of `0` for every ratcheted rule.
-- Any rule **absent** under an existing file has an implicit ceiling of `0`.
-- `observed > baseline` -> **FAIL** with actionable error message.
-- `observed < baseline` -> **PASS** (and print a reminder to run `--update-baseline` to lock in the improvement — or auto-prune dead zero entries when updating).
-- **Hard rules (architecture boundaries)** are **never** stored in `guardrails-baseline.json`. Any architecture violation fails unconditionally, and `--update-baseline` **must exit non-zero and refuse to write** while any architecture violation exists.
+**Ratchet semantics**
+
+- Compare each file and rule separately. An absent pair in a valid baseline has a zero allowance. Reject duplicate keys, unsafe or ambiguous paths, unsupported versions and anything other than nonnegative integer counts.
+- Measure actual debt. For a 500-line cap, a 501-line file carries 1 excess line and a 600-line file carries 100. Counting both as one violation would hide growth.
+- Fail above the ceiling. At or below it, require a separate check for new suppression and skip sites. Removing one does not buy another. Compare parsed occurrences against the base using the rule and affected code with occurrence counts, accounting for line moves. Escalate ambiguous matches.
+- Architecture is a hard failure, even in old code. Never enter it in a baseline. `--update-baseline` must refuse to write on hard violations, any increase, incomplete scans or invalid inputs. After a successful scan, shrink to observed counts atomically, prune zero entries and verify that a second run produces no diff.
 
 ---
 
 ## 2. CI Baseline Monotonicity Check
 
-Local `--update-baseline` lets developers and agents shrink debt cleanly, but an agent could misuse it to ratchet *up*. Enforce monotonicity in CI by comparing the PR's `guardrails-baseline.json` against the base branch:
+Use an immutable base revision supplied by the trusted review system. Compare like-for-like snapshots and verify scan coverage across source roots. The proposed change must not control both the policy and the verdict.
 
-1. Load base JSON via `git show origin/<base>:guardrails-baseline.json` (treat missing file on initial adoption PR as `{}`).
-2. Load current `guardrails-baseline.json`.
-3. Fail CI if:
-   - any file/rule count in current is **greater** than in base, OR
-   - a new file key appears in current that did not exist in base (unless explicitly re-mapped during a pure file rename with matching decrease in the old path and human review).
-4. Pair with `CODEOWNERS` / one-way-door CI triggers on `guardrails-baseline.json` and `scripts/check-guardrails*`.
+| State at the trusted base | Required action |
+| --- | --- |
+| Valid baseline exists | Read it from that revision. Measure actual debt on both snapshots. Reject deletion, replacement by a fresh baseline or unexplained rule removal. |
+| Base tree verified, file genuinely absent, first adoption requested | Run the same reviewed rules on the unchanged base and candidate in isolation. Use the base findings as the initial ceiling. Propose only surviving legacy entries, subject to independent review and human approval. A clean new project starts at zero. |
+| Base unavailable, scan incomplete, file unreadable or malformed | Block the comparison. Preserve the existing file. Obtain the missing input before claiming success. |
+
+1. For every file/rule pair in either snapshot require `observed <= proposed <= recorded` and `observed <= measured_base`. On first adoption use the measured base as the recorded ceiling and propose exactly the surviving counts. Verify deleted paths are actually gone. A pure rename can carry debt only with verified identity, explicit review and removal of the old entry.
+2. Reject a new forbidden site even if counts balance. Example — replacing an old suppression of a legacy adapter with a suppression on a new payment call fails at `1 -> 1`.
+3. Keep the comparison and its required status under trusted control. Protect the baseline, scanner, configuration, exclusions, tests, ownership and workflow definitions. A changed checker must not approve its own relaxation.
 
 ---
 
@@ -70,7 +73,7 @@ Ratchet (`new = 0`) escape hatches that silence errors instead of fixing root ca
   - Go: `t\.Skip\(`
   - JVM/.NET: `@Disabled`, `@Ignore`, `[Fact(Skip`
 
-If a project genuinely needs a rare suppression, allow it **only** when accompanied by an explicit reason token (e.g., `// WHY:` or `// SAFETY:` or tracked issue ID `#123`) and require human review on the PR.
+These examples identify constructs. Use syntax-aware rules where possible so strings and documentation do not count as code. A reason or ticket documents a proposed exception. Only an explicit, reviewed project exception can authorize one. Keep it narrowly scoped and separate from the debt baseline.
 
 ---
 
@@ -134,3 +137,6 @@ Never ship a guardrail script without proving every rule actually goes **red**. 
 6. **File-size cap:** fails above threshold on production code, respects exclusions (generated files, migrations).
 7. **Ratchet behavior:** passes at exact baseline count, fails at `baseline + 1`, passes and shrinks baseline on `--update-baseline` at `baseline - 1`.
 8. **CI monotonicity check:** fails if a candidate baseline increases any count or adds a new non-zero file entry compared to base.
+9. **First adoption:** existing debt on a known base can be proposed, new debt cannot. A failed fetch, invalid JSON or a missing candidate baseline must never open the adoption path.
+10. **Equal totals:** swapping suppression sites, moving an allowance between files or growing an already oversized file fails. A genuine reduction is idempotent and a rejected update leaves the original bytes intact.
+11. **Stale ceiling:** after debt falls from 2 to 1 without a baseline edit, an unrelated change at 1 passes. Returning to 2 fails even if the recorded limit still says 2.
